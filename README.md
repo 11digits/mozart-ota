@@ -51,3 +51,26 @@ The script is idempotent and system-as-root aware (works when TWRP mounts the
 system partition at `/system_root`). `postflash/update-binary` is the script
 source. Copies of the stock files and of the Widevine files are kept on the SD
 card under `/sdcard/mozart-postflash/`.
+
+## Automatic self-heal while Magisk is installed
+
+The Magisk module `widevine-l3-mozart` (installed at
+`/data/adb/modules/widevine-l3-mozart`, zip attached to the release) does the
+same repair by itself:
+
+- `post-fs-data.sh` sets `lineage.updater.uri` at runtime (the OTA feed is
+  parsed from `build.prop` before Magisk runs).
+- `service.sh` checks at boot whether the Widevine files, manifest fqnames,
+  GPS PSDS servers or updater URI are missing from `/system` and, only then,
+  remounts `/` read-write, writes the files back with the right owners, modes
+  and SELinux labels, and remounts read-only.
+
+Note: Magisk places its own busybox first in `PATH` for module scripts and that
+busybox `mount` segfaults on this device, so `service.sh` forces
+`PATH=/system/bin:/system/xbin:/vendor/bin`.
+
+After a ROM update plus a Magisk reinstall (root is lost when the OTA rewrites
+`boot.img`), boot once so `service.sh` repairs `/system`, then reboot again so
+init reads the restored Widevine `.rc`; Netflix then works as before. If you
+flash `mozart-postflash-fixes.zip` in TWRP after the OTA instead, no second
+reboot is needed.

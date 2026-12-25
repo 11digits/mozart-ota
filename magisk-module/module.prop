@@ -1,0 +1,6 @@
+id=widevine-l3-mozart
+name=Widevine L3 + post-flash fixes for mozart (M2-801W)
+version=v1.2
+versionCode=3
+author=OpenUncensored
+description=Re-applies Widevine L3 HIDL HAL (Netflix), GPS PSDS servers and the OTA updater URI to /system at boot whenever a ROM update removed them
